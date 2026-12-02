@@ -1,0 +1,88 @@
+/* =========================================================
+   Efek animasi website Danau Duta
+   - Intro pembuka (beranda, sekali per kunjungan)
+   - Animasi saat scroll (elemen muncul halus)
+   - Judul banner masuk bergantian, ombak bergerak, parallax
+   - Efek sentuhan/hover dan transisi antarhalaman
+   - Video latar banner (bila diaktifkan di efek.js)
+   Semua efek mati otomatis bila perangkat meminta "kurangi gerakan".
+   ========================================================= */
+
+/* ---------- Transisi antarhalaman ---------- */
+html.fx body{animation:fx-masuk .45s ease-out backwards}
+html.fx body.fx-keluar{opacity:0;transition:opacity .22s ease-in}
+@keyframes fx-masuk{from{opacity:0}to{opacity:1}}
+
+/* ---------- Intro pembuka ---------- */
+.fx-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 110%,#1d7a73 0%,#0f5c63 35%,#0b3a3c 75%);color:#fff;cursor:pointer;
+  transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .8s ease}
+.fx-intro.selesai{transform:translateY(-100%);opacity:.6}
+.fx-intro-in{text-align:center;padding:0 24px}
+.fx-intro-sub{margin:0 0 10px;font-weight:700;font-size:.85rem;letter-spacing:.32em;text-transform:uppercase;color:#9ed4b0;
+  opacity:0;animation:fx-naik .7s .15s cubic-bezier(.2,.7,.2,1) forwards}
+.fx-intro-judul{margin:0;font-family:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;
+  font-size:clamp(2.8rem,11vw,6.5rem);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.fx-intro-judul span{display:inline-block;opacity:0;transform:translateY(60%) rotate(4deg);
+  animation:fx-huruf .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i) * .05s)}
+.fx-intro-garis{display:block;width:min(340px,70vw);height:24px;margin:18px auto 0;overflow:visible}
+.fx-intro-garis path{fill:none;stroke:#e39b2d;stroke-width:4;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;
+  animation:fx-gambar 1s .9s ease-in-out forwards}
+.fx-intro-ombak{position:absolute;left:0;bottom:0;width:200%;height:28vh;animation:fx-geser 6s linear infinite}
+.fx-intro-ombak path{fill:#ffffff10}
+.fx-intro-lewati{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:.8rem;color:#ffffff80;
+  opacity:0;animation:fx-muncul .5s 1.2s forwards}
+@keyframes fx-huruf{to{opacity:1;transform:none}}
+@keyframes fx-naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fx-muncul{to{opacity:1}}
+@keyframes fx-gambar{to{stroke-dashoffset:0}}
+@keyframes fx-geser{to{transform:translateX(-50%)}}
+html.fx-intro-aktif{overflow:hidden}
+
+/* ---------- Banner beranda: teks masuk bergantian ---------- */
+html.fx .hero-in>*{opacity:0;transform:translateY(22px)}
+html.fx.fx-mulai .hero-in>*{animation:fx-naik .8s cubic-bezier(.2,.7,.2,1) forwards}
+html.fx.fx-mulai .hero-in>:nth-child(1){animation-delay:.05s}
+html.fx.fx-mulai .hero-in>:nth-child(2){animation-delay:.18s}
+html.fx.fx-mulai .hero-in>:nth-child(3){animation-delay:.32s}
+html.fx.fx-mulai .hero-in>:nth-child(4){animation-delay:.46s}
+
+/* Ombak banner bergerak pelan */
+html.fx .hero-art .w1{animation:fx-ombak1 9s ease-in-out infinite alternate}
+html.fx .hero-art .w2{animation:fx-ombak2 7s ease-in-out infinite alternate}
+@keyframes fx-ombak1{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes fx-ombak2{from{transform:translateX(-20px)}to{transform:translateX(25px)}}
+
+/* Parallax: posisi diatur efek.js lewat --fx-y */
+html.fx .hero-bg,html.fx .banner-bg{transform:translate3d(0,var(--fx-y,0px),0) scale(1.08);will-change:transform}
+
+/* ---------- Video latar banner ---------- */
+.fx-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+.fx-video.siap{opacity:1}
+.hero-bg.fx-ada-video::after{z-index:1}
+
+/* ---------- Muncul saat di-scroll ---------- */
+html.fx .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);
+  transition-delay:calc(var(--rv,0) * 70ms)}
+html.fx .rv.rv-kiri{transform:translateX(-28px)}
+html.fx .rv.rv-zoom{transform:scale(.94)}
+html.fx .rv.in{opacity:1;transform:none}
+
+/* ---------- Sentuhan & hover ---------- */
+@media (hover:hover){
+  .stat,.value,.ev,.news,.tile,.str-o{transition:transform .25s ease,box-shadow .25s ease}
+  .stat:hover,.value:hover,.ev:hover,.news:hover{transform:translateY(-4px);box-shadow:0 16px 30px #0b3a3c1f}
+  .gal figure:hover,.mosaic figure:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 18px 34px #0b3a3c33}
+  a.area:hover{transform:translateY(-5px) scale(1.01)}
+  .btn{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0b3a3c33}
+}
+.btn:active,a.area:active,.gal figure:active,.mosaic figure:active{transform:scale(.97);transition-duration:.08s}
+
+/* ---------- Hormati pengaturan "kurangi gerakan" ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.fx body,html.fx .hero-in>*,html.fx .hero-art path,.fx-intro *{animation:none!important;opacity:1!important;transform:none!important}
+  html.fx .rv{opacity:1;transform:none;transition:none}
+  html.fx .hero-bg,html.fx .banner-bg{transform:none}
+  .fx-intro{display:none}
+}
