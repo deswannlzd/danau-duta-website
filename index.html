@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danau Duta</title>
+<meta name="description" content="Danau Duta, ruang hijau warga yang dikelola Pokdarwis Dumas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#beranda" id="brand">Danau Duta</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav><ul class="menu" id="menu"></ul></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="beranda">
+    <div class="hero-bg" id="heroBg"></div>
+    <svg class="hero-art" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+      <path class="w1" d="M0 190 C240 150 420 220 720 190 S1200 150 1440 185 V320 H0Z"/>
+      <path class="w2" d="M0 235 C260 205 470 265 760 235 S1220 210 1440 240 V320 H0Z"/>
+      <path class="w3" d="M0 280 C300 255 520 300 800 278 S1250 262 1440 282 V320 H0Z"/>
+    </svg>
+    <div class="hero-in">
+      <p class="kicker" id="heroKicker"></p>
+      <h1 id="heroJudul"></h1>
+      <p class="hero-p" id="heroTeks"></p>
+      <div class="hero-act">
+        <a class="btn" href="#agenda">Lihat agenda</a>
+        <a class="btn ghost" href="#lokasi">Cara ke sini</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats wrap" id="stats" aria-label="Sekilas"></section>
+
+  <section class="wrap sec" id="tentang">
+    <div class="split">
+      <div class="pic" id="tentangFoto"><span>Foto kawasan</span></div>
+      <div>
+        <p class="eyebrow">Tentang kami</p>
+        <h2 id="tentangJudul"></h2>
+        <p class="body" id="tentangIsi"></p>
+        <div class="values" id="nilai"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="area">
+    <p class="eyebrow">Area</p>
+    <h2>Jelajahi kawasan</h2>
+    <div class="grid" id="areaList"></div>
+  </section>
+
+  <section class="wrap sec" id="denah">
+    <p class="eyebrow">Denah</p>
+    <h2>Peta kawasan</h2>
+    <div class="denah">
+      <div class="denah-peta">
+        <div class="denah-scroll">
+          <svg class="denah-svg" viewBox="56 30 1720 1200" role="img" aria-labelledby="denahJudul">
+            <title id="denahJudul">Denah kawasan Danau Duta</title>
+            <rect x="56" y="30" width="1720" height="1200" rx="40" fill="#ddd6c8"/>
+            <!-- Taman hijau -->
+            <path d="M290 380 L930 495 L1640 768 L1612 1012 L176 946 L225 575 Z" fill="#b8d3a6"/>
+            <!-- Jalan -->
+            <g stroke="#fff" stroke-linecap="round" fill="none">
+              <path d="M258 175 L145 1055" stroke-width="24"/>
+              <path d="M190 327 L930 495 L1725 772" stroke-width="28"/>
+              <path d="M108 1026 L1725 1108" stroke-width="30"/>
+              <path d="M1630 762 L1582 1075" stroke-width="24"/>
+            </g>
+            <g font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="500" fill="#4a4a42">
+              <text transform="translate(1228 612) rotate(19.5)">Jl. Danau Duta Utara</text>
+              <text transform="translate(420 1062) rotate(2.9)">Jl. Danau Duta Raya</text>
+            </g>
+            <!-- Pohon -->
+            <g fill="#9cc08a">
+              <circle cx="408" cy="393" r="18"/><circle cx="268" cy="509" r="20"/><circle cx="228" cy="769" r="24"/>
+              <circle cx="348" cy="949" r="22"/><circle cx="708" cy="467" r="19"/><circle cx="1048" cy="589" r="18"/><circle cx="908" cy="959" r="18"/>
+            </g>
+            <!-- Lintasan jogging -->
+            <path d="M318 452 L540 437 L850 473 L940 573 L1120 620 L1245 697 L1253 898 L1110 915 L920 897 L740 915 L580 897 L450 915 L320 857 Z" fill="none" stroke="#a8683a" stroke-width="6" stroke-dasharray="22 14" stroke-linejoin="round"/>
+            <!-- Danau -->
+            <path d="M342 480 L560 465 L845 503 L925 598 L1108 650 L1213 715 L1225 875 L1110 887 L920 865 L740 887 L580 865 L448 887 L342 833 Z" fill="#82b6c2" stroke="#5f97a6" stroke-width="3" stroke-linejoin="round"/>
+            <g fill="none" stroke="#b9dbe3" stroke-width="3">
+              <ellipse cx="488" cy="609" rx="52" ry="16"/><ellipse cx="1048" cy="769" rx="70" ry="20"/>
+            </g>
+            <g fill="#fff" stroke="#a8683a" stroke-width="4">
+              <rect x="-20" y="-9" width="40" height="18" rx="6" transform="translate(813 563) rotate(25)"/>
+              <rect x="-20" y="-9" width="40" height="18" rx="6" transform="translate(1128 728) rotate(-35)"/>
+            </g>
+            <!-- Dermaga kano (sisi barat) -->
+            <rect x="314" y="582" width="62" height="18" rx="3" fill="#7d55a8"/>
+            <!-- Lahan parkir: depan gerbang, utara, barat -->
+            <g fill="#eceae4" stroke="#c9c5ba" stroke-width="2">
+              <path d="M718 934 V980" stroke="#fff" stroke-width="22"/>
+              <rect x="645" y="978" width="150" height="54" rx="6" transform="rotate(2.9 720 1005)"/>
+              <rect x="815" y="506" width="130" height="50" rx="6" transform="rotate(12.8 880 531)"/>
+              <rect x="220" y="560" width="48" height="160" rx="6" transform="rotate(7.3 244 640)"/>
+            </g>
+            <!-- Fasilitas -->
+            <rect x="848" y="922" width="104" height="44" rx="6" fill="#d9e2f0" stroke="#3f5f93" stroke-width="2"/>
+            <!-- Gerbang utama -->
+            <rect x="668" y="904" width="100" height="32" rx="6" fill="#1f2d2e"/>
+            <!-- Lampu -->
+            <g fill="#1f2d2e">
+              <circle cx="1170" cy="652" r="7"/><circle cx="1250" cy="784" r="7"/><circle cx="1243" cy="904" r="7"/>
+              <circle cx="1073" cy="1019" r="7"/><circle cx="1237" cy="1027" r="7"/><circle cx="1402" cy="1035" r="7"/>
+            </g>
+            <!-- Area UMKM -->
+            <rect x="1378" y="738" width="237" height="194" rx="14" fill="#efe2cc" stroke="#b5452f" stroke-width="3" stroke-dasharray="12 8"/>
+            <g id="denahLapak" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle"></g>
+            <!-- Arah utara -->
+            <circle cx="1708" cy="98" r="36" fill="#fff"/>
+            <text x="1708" y="108" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="28" font-weight="700" fill="#1f2d2e">U</text>
+            <!-- Titik (diisi dari content.js) -->
+            <g id="denahTitik" font-family="Plus Jakarta Sans, sans-serif"></g>
+          </svg>
+        </div>
+        <p class="denah-hint" aria-hidden="true">Ketuk titik pada peta</p>
+      </div>
+      <div class="denah-side">
+        <div class="denah-info" id="denahInfo" aria-live="polite"></div>
+        <ol class="denah-list" id="denahList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="agenda">
+    <div class="wrap sec">
+      <p class="eyebrow">Agenda</p>
+      <h2>Kegiatan terdekat</h2>
+      <div class="agenda" id="agendaList"></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="galeri">
+    <p class="eyebrow">Galeri</p>
+    <h2>Suasana Danau Duta</h2>
+    <div class="gal" id="galList"></div>
+  </section>
+
+  <section class="wrap sec" id="info">
+    <div class="split even">
+      <div>
+        <p class="eyebrow">Pengumuman</p>
+        <h2>Kabar terbaru</h2>
+        <div id="newsList"></div>
+      </div>
+      <div class="card rules">
+        <h3>Aturan kawasan</h3>
+        <ol id="aturanList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="izin">
+    <div class="split even">
+      <div class="card">
+        <p class="eyebrow">Izin lokasi</p>
+        <h3>Ajukan penggunaan lokasi</h3>
+        <p class="muted">Untuk acara komunitas, sekolah, foto, atau stand UMKM. Formulir dikirim ke pengurus lewat WhatsApp.</p>
+        <form id="fIzin" novalidate>
+          <label>Nama pemohon<input name="nama" required autocomplete="name"></label>
+          <label>Nomor WhatsApp<input name="kontak" type="tel" required autocomplete="tel"></label>
+          <label>Jenis kegiatan<input name="kegiatan" required placeholder="Misal: senam komunitas"></label>
+          <div class="two">
+            <label>Tanggal<input name="tanggal" type="date" required></label>
+            <label>Perkiraan peserta<input name="peserta" type="number" min="1" required></label>
+          </div>
+          <label>Keterangan<textarea name="ket" placeholder="Jam, area yang diinginkan, kebutuhan lain"></textarea></label>
+          <label>Lampiran PDF (opsional)<input name="lampiran" type="file" accept="application/pdf,.pdf"><small class="form-help">Misalnya surat permohonan atau proposal kegiatan. Maksimal 5 MB.</small></label>
+          <button class="btn">Kirim lewat WhatsApp</button>
+          <p class="msg" role="status"></p>
+        </form>
+      </div>
+      <div class="card" id="saran">
+        <p class="eyebrow">Saran</p>
+        <h3>Saran & laporan warga</h3>
+        <p class="muted">Lampu mati, sampah menumpuk, atau ide kegiatan baru? Sampaikan di sini.</p>
+        <form id="fSaran" novalidate>
+          <label>Nama<input name="nama" placeholder="Boleh dikosongkan"></label>
+          <label>Pesan<textarea name="pesan" required></textarea></label>
+          <button class="btn">Kirim lewat WhatsApp</button>
+          <p class="msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lokasi">
+    <p class="eyebrow">Lokasi</p>
+    <h2>Temukan kami</h2>
+    <div class="split even">
+      <div>
+        <p class="body" id="alamat"></p>
+        <p class="body muted" id="arah"></p>
+        <a class="btn" id="bukaMaps" target="_blank" rel="noopener" hidden>Petunjuk arah di Google Maps</a>
+      </div>
+      <div class="map" id="peta"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="content.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

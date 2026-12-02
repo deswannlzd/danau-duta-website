@@ -1,0 +1,47 @@
+WEBSITE DANAU DUTA — PANDUAN SINGKAT
+
+A. MENJALANKAN DI KOMPUTER
+1. Buka folder web-dumas di VS Code (File > Open Folder).
+2. Pasang ekstensi "Live Server", klik kanan index.html > Open with Live Server.
+3. Publikasi: unggah seluruh folder web-dumas ke Netlify, Cloudflare Pages, GitHub Pages, atau hosting cPanel.
+
+B. MENGELOLA ISI LEWAT HALAMAN ADMIN (untuk para pengurus)
+Setelah disiapkan (bagian C), pengurus cukup membuka:  alamat-website/admin.html
+(ada juga link "Masuk pengurus" di bagian paling bawah website).
+- Login dengan email & password masing-masing.
+- Pilih tab: Agenda, Pengumuman, Galeri, Area, atau Info umum.
+- Ubah isinya, unggah foto langsung dari HP/komputer, lalu tekan tombol Simpan.
+- Website langsung berubah. Tidak perlu edit file atau unggah ulang website.
+- Bila dua pengurus mengubah bagian yang sama bersamaan, yang menyimpan belakangan
+  akan diberi peringatan, jadi tulisan pengurus lain tidak tertimpa diam-diam.
+
+C. PENYIAPAN SUPABASE (sekali saja, oleh satu orang)
+1. Buka https://supabase.com > Start your project > daftar/masuk.
+2. New project: nama bebas (misal danau-dumas), buat Database Password (simpan baik-baik),
+   Region: Southeast Asia (Singapore). Tunggu sampai project siap.
+3. Buka file supabase-setup.sql, ganti email contoh di bagian paling bawah dengan
+   email para pengurus. Lalu di Supabase: SQL Editor > New query > tempel seluruh isinya > Run.
+4. Authentication > Users > Add user > Create new user: isi email & password pengurus,
+   centang "Auto Confirm User". Ulangi untuk tiap pengurus. Beri tahu password ke masing-masing;
+   mereka bisa menggantinya sendiri di tab "Akun saya".
+5. Authentication > Sign In / Providers (atau Settings): matikan "Allow new users to sign up".
+6. Project Settings > API (atau API Keys): salin "Project URL" dan "anon"/"publishable" key,
+   tempel ke file config.js. Simpan, lalu unggah ulang website sekali ini.
+7. Login di admin.html, lalu tekan Simpan di setiap tab sekali agar isi awal dari
+   content.js tersalin ke database.
+
+MENAMBAH PENGURUS BARU NANTI
+- Lakukan langkah C4 untuk orang tersebut, lalu di SQL Editor jalankan:
+    insert into public.pengurus (email) values ('email.baru@contoh.com');
+MENCABUT AKSES PENGURUS
+- Authentication > Users > hapus penggunanya, lalu di SQL Editor jalankan:
+    delete from public.pengurus where email = 'email.lama@contoh.com';
+
+CATATAN
+- content.js sekarang hanya cadangan: dipakai bila config.js masih kosong atau database
+  sedang tidak bisa dihubungi. Setelah sebuah tab disimpan dari admin, mengedit
+  bagian itu di content.js tidak lagi mengubah website.
+- Paket gratis Supabase bisa "tidur" bila tidak ada aktivitas sekitar seminggu.
+  Website tetap tampil memakai content.js; buka dashboard Supabase dan tekan
+  "Restore project" untuk menghidupkannya kembali.
+- Foto yang diunggah lewat admin otomatis diperkecil agar website tetap cepat.
