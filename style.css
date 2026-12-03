@@ -42,6 +42,10 @@ nav{margin-left:auto}
   .menu.open{display:flex}
   .menu a{padding:12px 6px;border-radius:8px}
   .menu a.cta{text-align:center;margin:8px 0 0}
+  /* Latar foto menu di HP */
+  .menu{background:linear-gradient(180deg,#0b3a3cd9 0%,#0b3a3cb3 45%,#0b3a3ce6 100%),url(gambar/hero.jpg) center/cover no-repeat var(--deep);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);overflow-y:auto}
+  .menu a{text-shadow:0 1px 6px #0009}
+  .menu a.cta{text-shadow:none}
 }
 
 /* Submenu Area */
