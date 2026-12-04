@@ -1,7 +1,13 @@
 /* Halaman beranda (index.html). Isinya diambil dari content.js / admin. Tidak perlu diedit. */
 U.siap(function () {
   var S = U.S, $ = U.$, esc = U.esc, bg = U.bg;
-  var MAKS_PDF = 5 * 1024 * 1024; // batas ukuran lampiran formulir izin
+  // Formulir izin
+  var C = window.DUMAS_CONFIG || {};
+  var ONLINE = !!(C.supabaseUrl && C.supabaseKey && window.fetch);
+  var SELURUH = "Seluruh kawasan";
+  var SIMPAN_KODE = "izin-saya";
+  var STATUS = { menunggu: "Menunggu persetujuan", disetujui: "Disetujui", ditolak: "Ditolak", dibatalkan: "Dibatalkan" };
+  var cacheJadwal = {}, bentrokSekarang = null;
 
   document.title = S.nama + " – " + S.lembaga;
   U.nav();
@@ -216,10 +222,28 @@ U.siap(function () {
       : '<p class="empty">Peta belum dipasang.</p>';
   }
 
-  /* ---------- Formulir izin & saran → WhatsApp ---------- */
+  /* ---------- Formulir izin (tersimpan di database) & saran → WhatsApp ---------- */
+
+  function rpc(nama, isi) {
+    var h = { apikey: C.supabaseKey, "Content-Type": "application/json" };
+    if (/^eyJ/.test(C.supabaseKey)) h.Authorization = "Bearer " + C.supabaseKey;
+    return fetch(C.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + nama, { method: "POST", headers: h, body: JSON.stringify(isi || {}), cache: "no-store" })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (!r.ok) throw new Error(((j && j.message) || "Gagal tersambung (HTTP " + r.status + ")").replace(/^(BENTROK|DATA):\s*/, ""));
+          return j;
+        });
+      });
+  }
+  function jam(t) { return String(t || "").slice(0, 5).replace(":", "."); }
+  function menit(t) { var p = String(t || "").split(":"); return p.length < 2 ? NaN : (+p[0]) * 60 + (+p[1]); }
+  function badge(st) { return '<span class="st st-' + esc(st) + '">' + esc(STATUS[st] || st) + "</span>"; }
+
   function formulir() {
+    izinSiapkan();
     document.addEventListener("submit", function (e) {
       var f = e.target;
+      if (f.id == "fCek") { e.preventDefault(); return cekKode(f); }
       if (f.id != "fIzin" && f.id != "fSaran") return;
       e.preventDefault();
 
@@ -229,29 +253,142 @@ U.siap(function () {
         d.kosong.focus();
         return;
       }
+      if (f.id == "fIzin") return kirimIzin(f, d.o);
       if (!U.waNo()) { say(f, "Maaf, nomor WhatsApp pengurus belum diatur. Silakan hubungi pengurus langsung.", 1); return; }
-      if (d.file) {
-        if (!/\.pdf$/i.test(d.file.name) && d.file.type != "application/pdf") { say(f, "Lampiran harus berupa file PDF.", 1); return; }
-        if (d.file.size > MAKS_PDF) { say(f, "Lampiran terlalu besar (maksimal 5 MB).", 1); return; }
-      }
-
-      var teks = f.id == "fIzin" ? pesanIzin(d.o) : pesanSaran(d.o);
-
-      if (!d.file) {
-        bukaWA(null, teks);
-        selesai(f, "WhatsApp terbuka. Tekan kirim di sana untuk menyelesaikan.");
-        return;
-      }
-
-      var C = window.DUMAS_CONFIG || {};
-      if (!C.supabaseUrl || !C.supabaseKey) {
-        // Belum ada tempat menyimpan PDF: pemohon mengirim file-nya langsung di chat.
-        bukaWA(null, teks + "\nLampiran: file PDF saya kirim di chat ini.");
-        selesai(f, "WhatsApp terbuka. Tekan kirim, lalu kirimkan juga file PDF-nya di chat tersebut.");
-        return;
-      }
-      kirimDenganLampiran(f, C, d, teks);
+      bukaWA(null, pesanSaran(d.o));
+      selesai(f, "WhatsApp terbuka. Tekan kirim di sana untuk menyelesaikan.");
     });
+  }
+
+  /* --- Pilihan area, jadwal terpakai, dan cegah jam bentrok --- */
+
+  function izinSiapkan() {
+    var sel = $("izinArea");
+    if (!sel) return;
+    S.area.forEach(function (a) { var o = document.createElement("option"); o.value = o.textContent = a.nama; sel.appendChild(o); });
+    var o = document.createElement("option"); o.value = SELURUH; o.textContent = SELURUH + " (semua area)"; sel.appendChild(o);
+    $("izinTgl").min = U.today();
+    ["izinArea", "izinTgl", "izinMulai", "izinSelesai"].forEach(function (id) {
+      $(id).addEventListener("change", periksaJadwal);
+      $(id).addEventListener("input", periksaJadwal);
+    });
+    if (!ONLINE) { $("izinStatus").hidden = true; $("izinKirim").textContent = "Kirim lewat WhatsApp"; return; }
+    tampilSaya();
+  }
+
+  function ambilJadwal(tgl) {
+    if (!cacheJadwal[tgl]) {
+      cacheJadwal[tgl] = rpc("jadwal_izin", { p_dari: tgl, p_sampai: tgl })
+        .catch(function (e) { delete cacheJadwal[tgl]; throw e; });
+    }
+    return cacheJadwal[tgl];
+  }
+
+  function periksaJadwal() {
+    var area = $("izinArea").value, tgl = $("izinTgl").value, box = $("izinJadwal");
+    var m = menit($("izinMulai").value), s = menit($("izinSelesai").value);
+    var btn = $("izinKirim");
+    bentrokSekarang = null;
+    btn.disabled = false;
+    if (!ONLINE || !area || !tgl) { box.hidden = true; return; }
+    ambilJadwal(tgl).then(function (rows) {
+      if (area != $("izinArea").value || tgl != $("izinTgl").value) return; // sudah diganti
+      var kena = rows.filter(function (r) { return r.area == area || r.area == SELURUH || area == SELURUH; });
+      var html = "<b>Jadwal terpakai: " + esc(area) + ", " + esc(U.tglPanjang(tgl)) + "</b>";
+      if (!kena.length) html += '<p class="kosong">Belum ada kegiatan. Semua jam masih tersedia.</p>';
+      else {
+        html += "<ul>" + kena.map(function (r) {
+          var tabrak = !isNaN(m) && !isNaN(s) && s > m && menit(r.jam_mulai) < s && m < menit(r.jam_selesai);
+          if (tabrak && !bentrokSekarang) bentrokSekarang = r;
+          return '<li class="' + (tabrak ? "kena" : "") + '"><span class="jam">' + jam(r.jam_mulai) + "–" + jam(r.jam_selesai) + "</span> " +
+            esc(r.kegiatan) + (area == SELURUH || r.area == SELURUH ? " · " + esc(r.area) : "") + " " + badge(r.status) + "</li>";
+        }).join("") + "</ul>";
+        if (bentrokSekarang) html += '<p class="peringatan">Jam yang Anda pilih bertabrakan dengan kegiatan di atas. Pilih jam lain atau area lain.</p>';
+        else html += '<p class="form-help">Pilih jam di luar jadwal di atas.</p>';
+      }
+      if (!isNaN(m) && !isNaN(s) && s <= m) html += '<p class="peringatan">Jam selesai harus setelah jam mulai.</p>';
+      box.innerHTML = html;
+      box.hidden = false;
+      btn.disabled = !!bentrokSekarang;
+    }).catch(function () {
+      box.innerHTML = '<p class="form-help">Jadwal belum bisa dimuat. Pengajuan tetap diperiksa otomatis saat dikirim.</p>';
+      box.hidden = false;
+    });
+  }
+
+  /* --- Kirim pengajuan --- */
+  function kirimIzin(f, o) {
+    if (menit(o.selesai) <= menit(o.mulai)) { say(f, "Jam selesai harus setelah jam mulai.", 1); return; }
+    if (o.tanggal < U.today()) { say(f, "Tanggal sudah lewat.", 1); return; }
+    if (!ONLINE) {
+      if (!U.waNo()) { say(f, "Maaf, nomor WhatsApp pengurus belum diatur. Silakan hubungi pengurus langsung.", 1); return; }
+      bukaWA(null, pesanIzin(o, ""));
+      selesai(f, "WhatsApp terbuka. Tekan kirim di sana untuk menyelesaikan.");
+      return;
+    }
+    if (bentrokSekarang) { say(f, "Jam yang dipilih bertabrakan dengan kegiatan lain di area ini.", 1); return; }
+    var btn = $("izinKirim");
+    btn.disabled = true;
+    say(f, "Mengirim pengajuan…");
+    rpc("ajukan_izin", {
+      p_nama: o.nama, p_kontak: o.kontak, p_kegiatan: o.kegiatan, p_area: o.area, p_tanggal: o.tanggal,
+      p_mulai: o.mulai, p_selesai: o.selesai, p_peserta: parseInt(o.peserta, 10) || 0, p_ket: o.ket || null
+    }).then(function (kode) {
+      simpanKode(kode);
+      delete cacheJadwal[o.tanggal];
+      f.reset();
+      $("izinJadwal").hidden = true;
+      say(f, "");
+      var lama = f.parentNode.querySelector(".izin-ok");
+      if (lama) lama.remove();
+      var ok = document.createElement("div");
+      ok.className = "izin-ok";
+      ok.innerHTML = "Pengajuan terkirim dan menunggu persetujuan pengurus.<br>Kode pengajuan Anda: <b class='kode'>" + esc(kode) + "</b>" +
+        "<br><small class='form-help'>Simpan kode ini untuk mengecek status di bawah formulir.</small>" +
+        (U.waNo() ? "<button type='button' class='btn'>Kabari pengurus lewat WhatsApp</button>" : "");
+      var b = ok.querySelector("button");
+      if (b) b.onclick = function () { bukaWA(null, pesanIzin(o, kode)); };
+      f.parentNode.insertBefore(ok, f.nextSibling);
+      tampilSaya();
+    }).catch(function (e) {
+      say(f, e.message, 1);
+      delete cacheJadwal[o.tanggal];
+      periksaJadwal();
+    }).then(function () { btn.disabled = !!bentrokSekarang; });
+  }
+
+  /* --- Status pengajuan (kode disimpan di perangkat pemohon) --- */
+  function kodeSaya() {
+    try { return JSON.parse(localStorage.getItem(SIMPAN_KODE) || "[]").filter(function (k) { return /^IZ-[0-9A-F]{6}$/.test(k); }); }
+    catch (e) { return []; }
+  }
+  function simpanKode(k) {
+    var a = kodeSaya().filter(function (x) { return x != k; });
+    a.unshift(k);
+    try { localStorage.setItem(SIMPAN_KODE, JSON.stringify(a.slice(0, 10))); } catch (e) {}
+  }
+  function kartu(r) {
+    return '<div class="izin-kartu"><div class="atas"><span>' + esc(r.kode) + " · " + esc(r.kegiatan) + "</span>" + badge(r.status) + "</div>" +
+      "<p>" + esc(r.area) + " · " + esc(U.tglPanjang(r.tanggal)) + " · " + jam(r.jam_mulai) + "–" + jam(r.jam_selesai) + "</p>" +
+      (r.catatan ? '<p class="cat">Catatan pengurus: ' + esc(r.catatan) + "</p>" : "") + "</div>";
+  }
+  function tampilSaya() {
+    var box = $("izinSaya"), kode = kodeSaya();
+    if (!box) return;
+    if (!kode.length) { box.innerHTML = '<p class="form-help">Pengajuan yang Anda kirim dari perangkat ini akan muncul di sini.</p>'; return; }
+    Promise.all(kode.map(function (k) { return rpc("cek_izin", { p_kode: k }).then(function (r) { return r[0]; }).catch(function () { return null; }); }))
+      .then(function (rows) {
+        var ada = rows.filter(Boolean);
+        box.innerHTML = ada.length ? '<p class="form-help">Pengajuan dari perangkat ini:</p>' + ada.map(kartu).join("") : "";
+      });
+  }
+  function cekKode(f) {
+    var k = f.elements.kode.value.trim().toUpperCase(), box = $("izinSaya");
+    if (!/^IZ-[0-9A-F]{6}$/.test(k)) { box.innerHTML = '<p class="msg err">Kode tidak dikenali. Contoh: IZ-1A2B3C</p>'; return; }
+    rpc("cek_izin", { p_kode: k }).then(function (r) {
+      if (!r || !r.length) { box.innerHTML = '<p class="msg err">Pengajuan dengan kode ' + esc(k) + " tidak ditemukan.</p>"; return; }
+      simpanKode(k); f.reset(); tampilSaya();
+    }).catch(function (e) { box.innerHTML = '<p class="msg err">' + esc(e.message) + "</p>"; });
   }
 
   function say(f, txt, err) {
@@ -264,69 +401,38 @@ U.siap(function () {
 
   // Ambil isian formulir dan tandai kolom wajib yang masih kosong.
   function bacaForm(f) {
-    var o = {}, kosong = null, file = null;
+    var o = {}, kosong = null;
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name) return;
-      if (el.type == "file") { file = el.files && el.files[0] || null; return; }
       o[el.name] = el.value.trim();
       var bad = el.required && !o[el.name];
       el.classList.toggle("bad", bad);
       if (bad && !kosong) kosong = el;
     });
-    return { o: o, kosong: kosong, file: file };
+    return { o: o, kosong: kosong };
   }
 
-  function pesanIzin(o) {
+  function pesanIzin(o, kode) {
     return "*Pengajuan izin lokasi " + S.nama + "*" +
+      (kode ? "\nKode: " + kode : "") +
       "\nNama: " + o.nama +
       "\nWA: " + o.kontak +
       "\nKegiatan: " + o.kegiatan +
+      "\nArea: " + o.area +
       "\nTanggal: " + U.tglPanjang(o.tanggal) +
+      "\nJam: " + jam(o.mulai) + "–" + jam(o.selesai) +
       "\nPeserta: " + o.peserta + " orang" +
-      "\nKeterangan: " + (o.ket || "-");
+      "\nKeterangan: " + (o.ket || "-") +
+      (kode ? "\n\nMohon diperiksa di halaman admin." : "");
   }
 
   function pesanSaran(o) {
     return "*Saran untuk " + S.nama + "*\nDari: " + (o.nama || "Anonim") + "\n\n" + o.pesan;
   }
 
-  // w: jendela yang sudah dibuka lebih dulu (boleh null).
   function bukaWA(w, teks) {
     var url = "https://wa.me/" + U.waNo() + "?text=" + encodeURIComponent(teks);
     if (w) w.location.href = url;
     else window.open(url, "_blank", "noopener");
-  }
-
-  // Unggah PDF ke Supabase, lalu tautannya ikut di pesan WhatsApp.
-  function kirimDenganLampiran(f, C, d, teks) {
-    // Jendela dibuka sekarang (saat diklik) agar tidak diblokir browser,
-    // lalu diarahkan ke WhatsApp setelah unggahan selesai.
-    var w = window.open("", "_blank");
-    if (w) {
-      w.opener = null;
-      w.document.write("<p style='font-family:sans-serif;padding:24px'>Mengunggah lampiran, mohon tunggu…</p>");
-    }
-    var btn = f.querySelector("button");
-    btn.disabled = true;
-    say(f, "Mengunggah lampiran…");
-
-    var base = C.supabaseUrl.replace(/\/+$/, "");
-    var nama = String(d.o.nama || "pemohon").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "pemohon";
-    var path = "izin/" + U.today().slice(0, 7) + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "-" + nama + ".pdf";
-    var headers = { apikey: C.supabaseKey, "Content-Type": "application/pdf", "x-upsert": "false" };
-    if (/^eyJ/.test(C.supabaseKey)) headers.Authorization = "Bearer " + C.supabaseKey;
-
-    fetch(base + "/storage/v1/object/lampiran/" + path, { method: "POST", headers: headers, body: d.file })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); })
-      .then(function () {
-        bukaWA(w, teks + "\nLampiran PDF: " + base + "/storage/v1/object/public/lampiran/" + path);
-        selesai(f, "WhatsApp terbuka. Tekan kirim di sana untuk menyelesaikan.");
-      })
-      .catch(function (err) {
-        console.warn("Gagal mengunggah lampiran", err);
-        if (w) w.close();
-        say(f, "Lampiran gagal diunggah. Coba lagi, atau kosongkan lampiran lalu kirim PDF-nya langsung di chat WhatsApp.", 1);
-      })
-      .then(function () { btn.disabled = false; });
   }
 });

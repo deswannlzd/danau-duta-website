@@ -457,13 +457,15 @@
   }
 
   /* ---------- tab & panel ---------- */
-  var TAB = BAGIAN.map(function (b) { return { kunci: b.kunci, judul: b.judul }; }).concat([{ kunci: "akun", judul: "Akun saya" }]);
+  var TAB = [{ kunci: "izin", judul: "Izin lokasi" }].concat(BAGIAN.map(function (b) { return { kunci: b.kunci, judul: b.judul }; })).concat([{ kunci: "akun", judul: "Akun saya" }]);
+  var jumlahMenunggu = 0;
   function gambarTab() {
     var t = $("tabs"); t.innerHTML = "";
     TAB.forEach(function (x) {
       var b = el("button", null, x.judul); b.type = "button"; b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", x.kunci == aktif);
       if (state[x.kunci] && state[x.kunci].kotor) { var d = el("span", "dot", "●"); d.title = "Ada perubahan yang belum disimpan"; b.appendChild(d); }
+      if (x.kunci == "izin" && jumlahMenunggu) { var n = el("span", "adm-jml", String(jumlahMenunggu)); n.title = jumlahMenunggu + " pengajuan menunggu"; b.appendChild(n); }
       b.onclick = function () { bukaTab(x.kunci); };
       t.appendChild(b);
     });
@@ -472,6 +474,7 @@
     aktif = k; gambarTab();
     var p = $("panel"); p.innerHTML = "";
     if (k == "akun") return panelAkun(p);
+    if (k == "izin") return panelIzin(p);
     var b = bagian(k), s = state[k], head = el("div", "pn-h");
     head.appendChild(el("h2", null, b.judul));
     head.appendChild(el("p", "muted", b.ket));
@@ -525,6 +528,118 @@
     msg.parentNode.appendChild(m);
   }
 
+  /* ---------- Izin lokasi: pengajuan dari formulir website ---------- */
+  var IZIN_ST = { menunggu: "Menunggu", disetujui: "Disetujui", ditolak: "Ditolak", dibatalkan: "Dibatalkan" };
+  var filterIzin = "menunggu";
+  function jamIzin(t) { return String(t || "").slice(0, 5).replace(":", "."); }
+  function waIntl(no) { var d = String(no || "").replace(/\D/g, ""); return d.charAt(0) == "0" ? "62" + d.slice(1) : d; }
+  function bersihErr(m) { return String(m || "").replace(/^(BENTROK|DATA):\s*/, ""); }
+
+  function panelIzin(p) {
+    var head = el("div", "pn-h");
+    head.appendChild(el("h2", null, "Izin lokasi"));
+    head.appendChild(el("p", "muted", "Pengajuan dari formulir website. Pemohon tidak bisa memilih jam yang sudah dipakai kegiatan lain di area yang sama (status Menunggu atau Disetujui). Menolak atau membatalkan pengajuan membuat jamnya bisa dipilih lagi."));
+    p.appendChild(head);
+    var bar = el("div", "izn-filter");
+    [["menunggu", "Menunggu"], ["datang", "Akan datang"], ["semua", "Semua"]].forEach(function (x) {
+      var b = tombol(x[1]); b.setAttribute("aria-pressed", filterIzin == x[0]);
+      b.onclick = function () { filterIzin = x[0]; bukaTab("izin"); };
+      bar.appendChild(b);
+    });
+    var segar = tombol("↻ Muat ulang"); segar.onclick = function () { bukaTab("izin"); }; bar.appendChild(segar);
+    p.appendChild(bar);
+    var list = el("div", "izn-list"), msg = el("p", "msg");
+    list.appendChild(el("p", "muted", "Memuat pengajuan…"));
+    p.appendChild(msg); p.appendChild(list);
+
+    sb.from("izin").select("*").order("tanggal", { ascending: true }).order("jam_mulai", { ascending: true }).limit(1000).then(function (r) {
+      if (r.error) throw new Error(r.error.message);
+      var semua = r.data || [], hari = hariIni();
+      jumlahMenunggu = semua.filter(function (x) { return x.status == "menunggu"; }).length;
+      gambarTab();
+      var rows = semua.filter(function (x) {
+        if (filterIzin == "menunggu") return x.status == "menunggu";
+        if (filterIzin == "datang") return x.tanggal >= hari && (x.status == "menunggu" || x.status == "disetujui");
+        return true;
+      });
+      if (filterIzin == "semua") rows.sort(function (a, b) { return a.dibuat_pada < b.dibuat_pada ? 1 : -1; });
+      list.innerHTML = "";
+      if (!rows.length) { list.appendChild(el("p", "muted", filterIzin == "menunggu" ? "Tidak ada pengajuan yang menunggu." : "Belum ada pengajuan.")); return; }
+      rows.forEach(function (x) { list.appendChild(kartuIzin(x, msg)); });
+    }).catch(function (e) {
+      list.innerHTML = "";
+      say(msg, "Gagal memuat pengajuan: " + e.message + ". Pastikan supabase-izin.sql sudah dijalankan.", 1);
+    });
+    return msg;
+  }
+
+  function kartuIzin(x, msg) {
+    var c = el("div", "izn izn-" + x.status);
+    var atas = el("div", "izn-atas");
+    atas.appendChild(el("b", null, x.kegiatan));
+    atas.appendChild(el("span", "st st-" + x.status, IZIN_ST[x.status] || x.status));
+    c.appendChild(atas);
+    c.appendChild(el("p", "izn-waktu", x.area + " · " + U.tglPanjang(x.tanggal) + " · " + jamIzin(x.jam_mulai) + "–" + jamIzin(x.jam_selesai) + " WIB"));
+    var info = el("p", "izn-info");
+    info.appendChild(document.createTextNode(x.nama + " · "));
+    var wa = el("a", null, x.kontak); wa.href = "https://wa.me/" + waIntl(x.kontak); wa.target = "_blank"; wa.rel = "noopener";
+    info.appendChild(wa);
+    info.appendChild(document.createTextNode(" · " + x.peserta + " peserta · Kode " + x.kode));
+    c.appendChild(info);
+    if (x.ket) c.appendChild(el("p", "izn-ket", x.ket));
+    c.appendChild(el("p", "help", "Diajukan " + waktu(x.dibuat_pada) + (x.diubah_oleh ? " · terakhir diubah " + waktu(x.diubah_pada) + " oleh " + x.diubah_oleh : "")));
+
+    var lab = el("label", null, "Catatan untuk pemohon (opsional)");
+    var cat = el("textarea"); cat.rows = 2; cat.value = x.catatan || ""; cat.placeholder = "Misal: harap membawa kantong sampah sendiri / alasan penolakan";
+    lab.appendChild(cat); c.appendChild(lab);
+
+    var aksi = el("div", "izn-aksi"), st = el("p", "msg");
+    function ubahStatus(baru, tanya) {
+      if (tanya && !confirm(tanya)) return;
+      st.className = "msg"; st.textContent = "Menyimpan…";
+      sb.from("izin").update({ status: baru, catatan: cat.value.trim() || null }).eq("id", x.id).select().then(function (r) {
+        if (r.error) throw new Error(bersihErr(r.error.message));
+        if (!r.data || !r.data.length) throw new Error("Tidak tersimpan. Muat ulang halaman lalu coba lagi.");
+        var y = r.data[0];
+        c.replaceWith(kartuIzin(y, msg));
+        jumlahMenunggu += (y.status == "menunggu" ? 1 : 0) - (x.status == "menunggu" ? 1 : 0);
+        gambarTab();
+      }).catch(function (e) { st.className = "msg err"; st.textContent = e.message; });
+    }
+    if (x.status == "menunggu") {
+      var ok = tombol("✓ Setujui", null, "izn-ok"); ok.onclick = function () { ubahStatus("disetujui"); }; aksi.appendChild(ok);
+      var no = tombol("✕ Tolak", null, "del"); no.onclick = function () { ubahStatus("ditolak", "Tolak pengajuan " + x.kode + "?"); }; aksi.appendChild(no);
+    } else if (x.status == "disetujui") {
+      var bt = tombol("Batalkan izin", null, "del"); bt.onclick = function () { ubahStatus("dibatalkan", "Batalkan izin " + x.kode + " yang sudah disetujui?"); }; aksi.appendChild(bt);
+    } else {
+      var lagi = tombol("Kembalikan ke Menunggu"); lagi.onclick = function () { ubahStatus("menunggu"); }; aksi.appendChild(lagi);
+    }
+    var simpanCat = tombol("Simpan catatan"); simpanCat.onclick = function () { ubahStatus(x.status); }; aksi.appendChild(simpanCat);
+    if (x.status != "menunggu") {
+      var kabar = tombol("Kabari pemohon (WA)");
+      kabar.onclick = function () {
+        var t = "Halo " + x.nama + ", pengajuan izin lokasi " + (SITE.nama || "Danau Duta") + " dengan kode " + x.kode +
+          " (" + x.kegiatan + ", " + x.area + ", " + U.tglPanjang(x.tanggal) + " pukul " + jamIzin(x.jam_mulai) + "–" + jamIzin(x.jam_selesai) + ") " +
+          ({ disetujui: "telah DISETUJUI.", ditolak: "belum dapat kami setujui.", dibatalkan: "dibatalkan." })[x.status] +
+          (x.catatan ? "\nCatatan: " + x.catatan : "") + "\nTerima kasih.";
+        window.open("https://wa.me/" + waIntl(x.kontak) + "?text=" + encodeURIComponent(t), "_blank", "noopener");
+      };
+      aksi.appendChild(kabar);
+    }
+    var hapus = tombol("Hapus", "Hapus pengajuan ini", "del");
+    hapus.onclick = function () {
+      if (!confirm("Hapus permanen pengajuan " + x.kode + "? Data tidak bisa dikembalikan.")) return;
+      sb.from("izin").delete().eq("id", x.id).then(function (r) {
+        if (r.error) { st.className = "msg err"; st.textContent = r.error.message; return; }
+        if (x.status == "menunggu") { jumlahMenunggu--; gambarTab(); }
+        c.remove();
+      });
+    };
+    aksi.appendChild(hapus);
+    c.appendChild(aksi); c.appendChild(st);
+    return c;
+  }
+
   function panelAkun(p) {
     var head = el("div", "pn-h");
     head.appendChild(el("h2", null, "Akun saya"));
@@ -576,7 +691,7 @@
         var rows = {}; q.data.forEach(function (x) { rows[x.kunci] = x; });
         BAGIAN.forEach(function (b) { isi(b.kunci, rows[b.kunci]); });
         $("pesanAwal").hidden = true; $("editor").hidden = false;
-        bukaTab(BAGIAN[0].kunci);
+        bukaTab("izin");
       });
     }).catch(function (e) {
       pesanAwal("<h1 class='adm-h1'>Gagal tersambung</h1><p class='muted'>Database belum siap: " + e.message.replace(/[<>&]/g, "") + "</p><p class='muted'>Pastikan file supabase-setup.sql sudah dijalankan di Supabase.</p>");

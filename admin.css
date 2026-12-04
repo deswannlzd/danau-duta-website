@@ -59,3 +59,22 @@ details[open]>summary .itm-n::before{content:"▾ "}
 .bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .bar .msg{margin:0}
 .bar .btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* Izin lokasi */
+.adm-jml{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--sun);color:var(--sun-ink);font-size:.75rem;line-height:20px;text-align:center}
+.izn-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.izn-filter .adm-sm[aria-pressed="true"]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.izn-list{display:grid;gap:12px}
+.izn{border:1px solid var(--line);border-left:5px solid var(--sun);border-radius:16px;background:var(--card);padding:14px 16px}
+.izn-disetujui{border-left-color:var(--leaf)}
+.izn-ditolak,.izn-dibatalkan{border-left-color:var(--err);opacity:.85}
+.izn-atas{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.izn-atas b{font-size:1.05rem}
+.izn-waktu{margin:4px 0 0;font-weight:700;color:var(--lake)}
+.izn-info{margin:2px 0 0;font-size:.9rem}
+.izn-info a{color:var(--leaf);font-weight:700}
+.izn-ket{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:.9rem;white-space:pre-wrap}
+.izn label{margin:10px 0 8px}
+.izn textarea{min-height:56px}
+.izn-aksi{display:flex;flex-wrap:wrap;gap:6px}
+.adm-sm.izn-ok{background:var(--leaf);border-color:var(--leaf);color:#fff}

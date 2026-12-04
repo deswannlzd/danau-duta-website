@@ -45,3 +45,18 @@ CATATAN
   Website tetap tampil memakai content.js; buka dashboard Supabase dan tekan
   "Restore project" untuk menghidupkannya kembali.
 - Foto yang diunggah lewat admin otomatis diperkecil agar website tetap cepat.
+
+------------------------------------------------------------
+IZIN LOKASI (pengajuan lewat website)
+------------------------------------------------------------
+- Pemohon mengisi formulir "Ajukan penggunaan lokasi" di beranda: nama, WA,
+  kegiatan, AREA, tanggal, jam mulai, jam selesai, peserta, keterangan.
+- Jadwal yang sudah terpakai di area & tanggal itu langsung terlihat. Jam yang
+  bertabrakan di AREA YANG SAMA tidak bisa diajukan (status Menunggu/Disetujui).
+  Area berbeda di jam yang sama tetap boleh. "Seluruh kawasan" bertabrakan
+  dengan semua area.
+- Setelah terkirim, pemohon mendapat kode (misal IZ-1A2B3C) untuk cek status.
+- Pengurus menyetujui / menolak di admin.html, tab "Izin lokasi". Menolak atau
+  membatalkan membuat jam tersebut bisa dipilih pemohon lain.
+- Database-nya dibuat oleh file supabase-izin.sql (jalankan setelah
+  supabase-setup.sql bila membuat project Supabase baru).

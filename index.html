@@ -167,20 +167,33 @@
       <div class="card">
         <p class="eyebrow">Izin lokasi</p>
         <h3>Ajukan penggunaan lokasi</h3>
-        <p class="muted">Untuk acara komunitas, sekolah, foto, atau stand UMKM. Formulir dikirim ke pengurus lewat WhatsApp.</p>
+        <p class="muted">Untuk acara komunitas, sekolah, foto, atau stand UMKM. Pengajuan tersimpan dan diperiksa pengurus. Jam yang sudah dipakai kegiatan lain di area yang sama tidak bisa dipilih.</p>
         <form id="fIzin" novalidate>
-          <label>Nama pemohon<input name="nama" required autocomplete="name"></label>
-          <label>Nomor WhatsApp<input name="kontak" type="tel" required autocomplete="tel"></label>
-          <label>Jenis kegiatan<input name="kegiatan" required placeholder="Misal: senam komunitas"></label>
+          <label>Nama pemohon<input name="nama" required autocomplete="name" maxlength="100"></label>
+          <label>Nomor WhatsApp<input name="kontak" type="tel" required autocomplete="tel" maxlength="30"></label>
+          <label>Jenis kegiatan<input name="kegiatan" required placeholder="Misal: senam komunitas" maxlength="150"></label>
+          <label>Area<select name="area" id="izinArea" required><option value="">Pilih area…</option></select></label>
           <div class="two">
-            <label>Tanggal<input name="tanggal" type="date" required></label>
+            <label>Tanggal<input name="tanggal" id="izinTgl" type="date" required></label>
             <label>Perkiraan peserta<input name="peserta" type="number" min="1" required></label>
           </div>
-          <label>Keterangan<textarea name="ket" placeholder="Jam, area yang diinginkan, kebutuhan lain"></textarea></label>
-          <label>Lampiran PDF (opsional)<input name="lampiran" type="file" accept="application/pdf,.pdf"><small class="form-help">Misalnya surat permohonan atau proposal kegiatan. Maksimal 5 MB.</small></label>
-          <button class="btn">Kirim lewat WhatsApp</button>
+          <div class="two">
+            <label>Jam mulai<input name="mulai" id="izinMulai" type="time" required step="900"></label>
+            <label>Jam selesai<input name="selesai" id="izinSelesai" type="time" required step="900"></label>
+          </div>
+          <div class="izin-jadwal" id="izinJadwal" aria-live="polite" hidden></div>
+          <label>Keterangan<textarea name="ket" maxlength="1000" placeholder="Kebutuhan lain, misalnya listrik, tenda, atau sound system"></textarea></label>
+          <button class="btn" id="izinKirim">Ajukan izin</button>
           <p class="msg" role="status"></p>
         </form>
+        <div class="izin-status" id="izinStatus">
+          <h4>Cek status pengajuan</h4>
+          <form id="fCek" class="izin-cek" novalidate>
+            <input name="kode" placeholder="Kode, misal IZ-1A2B3C" aria-label="Kode pengajuan" maxlength="12" autocapitalize="characters">
+            <button class="btn ghost" type="submit">Cek</button>
+          </form>
+          <div id="izinSaya"></div>
+        </div>
       </div>
       <div class="card" id="saran">
         <p class="eyebrow">Saran</p>
