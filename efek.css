@@ -53,7 +53,7 @@ html.fx .hero-art .w2{animation:fx-ombak2 7s ease-in-out infinite alternate}
 @keyframes fx-ombak1{from{transform:translateX(0)}to{transform:translateX(-40px)}}
 @keyframes fx-ombak2{from{transform:translateX(-20px)}to{transform:translateX(25px)}}
 
-/* Parallax: posisi diatur efek.js lewat --fx-y */
+/* Parallax: posisi diatur efek.js lewat --fx-y dan --px */
 html.fx .hero-bg,html.fx .banner-bg{transform:translate3d(0,var(--fx-y,0px),0) scale(1.08);will-change:transform}
 
 /* ---------- Video latar banner ---------- */
@@ -80,9 +80,21 @@ html.fx .rv.in{opacity:1;transform:none}
 .btn:active,a.area:active,.gal figure:active,.mosaic figure:active{transform:scale(.97);transition-duration:.08s}
 
 /* ---------- Hormati pengaturan "kurangi gerakan" ---------- */
+
+/* Parallax isi halaman: memakai properti translate agar tidak bentrok dengan animasi/hover */
+html.fx .fx-px{translate:0 var(--px,0px);will-change:translate}
+html.fx .hero-in{will-change:translate,opacity}
+html.fx .hero-art path{will-change:transform,translate}
+.band{position:relative;overflow:hidden}
+.band>.wrap{position:relative;z-index:1}
+.fx-bulat{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.fx-b1{width:min(46vw,420px);aspect-ratio:1;right:-8%;top:-12%;background:radial-gradient(circle,#f6c46a40,#f6c46a00 68%)}
+.fx-b2{width:min(60vw,560px);aspect-ratio:1;left:-14%;bottom:-30%;background:radial-gradient(circle,#2f8a8366,#2f8a8300 70%)}
+
 @media (prefers-reduced-motion:reduce){
   html.fx body,html.fx .hero-in>*,html.fx .hero-art path,.fx-intro *{animation:none!important;opacity:1!important;transform:none!important}
   html.fx .rv{opacity:1;transform:none;transition:none}
   html.fx .hero-bg,html.fx .banner-bg{transform:none}
+  html.fx .fx-px{translate:none}
   .fx-intro{display:none}
 }
