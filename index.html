@@ -167,7 +167,7 @@
       <div class="card">
         <p class="eyebrow">Izin lokasi</p>
         <h3>Ajukan penggunaan lokasi</h3>
-        <p class="muted">Untuk acara komunitas, sekolah, foto, atau stand UMKM. Pengajuan tersimpan dan diperiksa pengurus. Jam yang sudah dipakai kegiatan lain di area yang sama tidak bisa dipilih.</p>
+        <p class="muted">Untuk acara komunitas, sekolah, foto, atau stand UMKM. Pengajuan diperiksa pengurus dan hasilnya dikabarkan lewat WhatsApp. Jam yang sudah dipakai kegiatan lain di area yang sama tidak bisa dipilih.</p>
         <form id="fIzin" novalidate>
           <label>Nama pemohon<input name="nama" required autocomplete="name" maxlength="100"></label>
           <label>Nomor WhatsApp<input name="kontak" type="tel" required autocomplete="tel" maxlength="30"></label>
@@ -186,14 +186,6 @@
           <button class="btn" id="izinKirim">Ajukan izin</button>
           <p class="msg" role="status"></p>
         </form>
-        <div class="izin-status" id="izinStatus">
-          <h4>Cek status pengajuan</h4>
-          <form id="fCek" class="izin-cek" novalidate>
-            <input name="kode" placeholder="Kode, misal IZ-1A2B3C" aria-label="Kode pengajuan" maxlength="12" autocapitalize="characters">
-            <button class="btn ghost" type="submit">Cek</button>
-          </form>
-          <div id="izinSaya"></div>
-        </div>
       </div>
       <div class="card" id="saran">
         <p class="eyebrow">Saran</p>

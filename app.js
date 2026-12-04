@@ -5,8 +5,7 @@ U.siap(function () {
   var C = window.DUMAS_CONFIG || {};
   var ONLINE = !!(C.supabaseUrl && C.supabaseKey && window.fetch);
   var SELURUH = "Seluruh kawasan";
-  var SIMPAN_KODE = "izin-saya";
-  var STATUS = { menunggu: "Menunggu persetujuan", disetujui: "Disetujui", ditolak: "Ditolak", dibatalkan: "Dibatalkan" };
+  var STATUS = { menunggu: "Sedang diajukan", disetujui: "Disetujui", ditolak: "Ditolak", dibatalkan: "Dibatalkan" };
   var cacheJadwal = {}, bentrokSekarang = null;
 
   document.title = S.nama + " – " + S.lembaga;
@@ -243,7 +242,6 @@ U.siap(function () {
     izinSiapkan();
     document.addEventListener("submit", function (e) {
       var f = e.target;
-      if (f.id == "fCek") { e.preventDefault(); return cekKode(f); }
       if (f.id != "fIzin" && f.id != "fSaran") return;
       e.preventDefault();
 
@@ -272,8 +270,7 @@ U.siap(function () {
       $(id).addEventListener("change", periksaJadwal);
       $(id).addEventListener("input", periksaJadwal);
     });
-    if (!ONLINE) { $("izinStatus").hidden = true; $("izinKirim").textContent = "Kirim lewat WhatsApp"; return; }
-    tampilSaya();
+    if (!ONLINE) $("izinKirim").textContent = "Kirim lewat WhatsApp";
   }
 
   function ambilJadwal(tgl) {
@@ -334,7 +331,6 @@ U.siap(function () {
       p_nama: o.nama, p_kontak: o.kontak, p_kegiatan: o.kegiatan, p_area: o.area, p_tanggal: o.tanggal,
       p_mulai: o.mulai, p_selesai: o.selesai, p_peserta: parseInt(o.peserta, 10) || 0, p_ket: o.ket || null
     }).then(function (kode) {
-      simpanKode(kode);
       delete cacheJadwal[o.tanggal];
       f.reset();
       $("izinJadwal").hidden = true;
@@ -343,52 +339,16 @@ U.siap(function () {
       if (lama) lama.remove();
       var ok = document.createElement("div");
       ok.className = "izin-ok";
-      ok.innerHTML = "Pengajuan terkirim dan menunggu persetujuan pengurus.<br>Kode pengajuan Anda: <b class='kode'>" + esc(kode) + "</b>" +
-        "<br><small class='form-help'>Simpan kode ini untuk mengecek status di bawah formulir.</small>" +
+      ok.innerHTML = "<b>Pengajuan terkirim</b> dan menunggu persetujuan pengurus. Hasilnya akan dikabarkan ke nomor WhatsApp Anda." +
         (U.waNo() ? "<button type='button' class='btn'>Kabari pengurus lewat WhatsApp</button>" : "");
       var b = ok.querySelector("button");
       if (b) b.onclick = function () { bukaWA(null, pesanIzin(o, kode)); };
       f.parentNode.insertBefore(ok, f.nextSibling);
-      tampilSaya();
     }).catch(function (e) {
       say(f, e.message, 1);
       delete cacheJadwal[o.tanggal];
       periksaJadwal();
     }).then(function () { btn.disabled = !!bentrokSekarang; });
-  }
-
-  /* --- Status pengajuan (kode disimpan di perangkat pemohon) --- */
-  function kodeSaya() {
-    try { return JSON.parse(localStorage.getItem(SIMPAN_KODE) || "[]").filter(function (k) { return /^IZ-[0-9A-F]{6}$/.test(k); }); }
-    catch (e) { return []; }
-  }
-  function simpanKode(k) {
-    var a = kodeSaya().filter(function (x) { return x != k; });
-    a.unshift(k);
-    try { localStorage.setItem(SIMPAN_KODE, JSON.stringify(a.slice(0, 10))); } catch (e) {}
-  }
-  function kartu(r) {
-    return '<div class="izin-kartu"><div class="atas"><span>' + esc(r.kode) + " · " + esc(r.kegiatan) + "</span>" + badge(r.status) + "</div>" +
-      "<p>" + esc(r.area) + " · " + esc(U.tglPanjang(r.tanggal)) + " · " + jam(r.jam_mulai) + "–" + jam(r.jam_selesai) + "</p>" +
-      (r.catatan ? '<p class="cat">Catatan pengurus: ' + esc(r.catatan) + "</p>" : "") + "</div>";
-  }
-  function tampilSaya() {
-    var box = $("izinSaya"), kode = kodeSaya();
-    if (!box) return;
-    if (!kode.length) { box.innerHTML = '<p class="form-help">Pengajuan yang Anda kirim dari perangkat ini akan muncul di sini.</p>'; return; }
-    Promise.all(kode.map(function (k) { return rpc("cek_izin", { p_kode: k }).then(function (r) { return r[0]; }).catch(function () { return null; }); }))
-      .then(function (rows) {
-        var ada = rows.filter(Boolean);
-        box.innerHTML = ada.length ? '<p class="form-help">Pengajuan dari perangkat ini:</p>' + ada.map(kartu).join("") : "";
-      });
-  }
-  function cekKode(f) {
-    var k = f.elements.kode.value.trim().toUpperCase(), box = $("izinSaya");
-    if (!/^IZ-[0-9A-F]{6}$/.test(k)) { box.innerHTML = '<p class="msg err">Kode tidak dikenali. Contoh: IZ-1A2B3C</p>'; return; }
-    rpc("cek_izin", { p_kode: k }).then(function (r) {
-      if (!r || !r.length) { box.innerHTML = '<p class="msg err">Pengajuan dengan kode ' + esc(k) + " tidak ditemukan.</p>"; return; }
-      simpanKode(k); f.reset(); tampilSaya();
-    }).catch(function (e) { box.innerHTML = '<p class="msg err">' + esc(e.message) + "</p>"; });
   }
 
   function say(f, txt, err) {

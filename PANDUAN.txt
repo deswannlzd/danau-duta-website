@@ -55,7 +55,7 @@ IZIN LOKASI (pengajuan lewat website)
   bertabrakan di AREA YANG SAMA tidak bisa diajukan (status Menunggu/Disetujui).
   Area berbeda di jam yang sama tetap boleh. "Seluruh kawasan" bertabrakan
   dengan semua area.
-- Setelah terkirim, pemohon mendapat kode (misal IZ-1A2B3C) untuk cek status.
+- Hasil persetujuan dikabarkan pengurus ke WhatsApp pemohon (tombol "Kabari pemohon").
 - Pengurus menyetujui / menolak di admin.html, tab "Izin lokasi". Menolak atau
   membatalkan membuat jam tersebut bisa dipilih pemohon lain.
 - Database-nya dibuat oleh file supabase-izin.sql (jalankan setelah

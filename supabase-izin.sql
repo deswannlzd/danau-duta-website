@@ -112,20 +112,10 @@ language sql stable security definer set search_path = public as $$
   limit 300;
 $$;
 
--- Cek status pengajuan dengan kode.
-create or replace function public.cek_izin(p_kode text)
-returns table (kode text, kegiatan text, area text, tanggal date, jam_mulai time, jam_selesai time, status text, catatan text)
-language sql stable security definer set search_path = public as $$
-  select i.kode, i.kegiatan, i.area, i.tanggal, i.jam_mulai, i.jam_selesai, i.status, i.catatan
-  from public.izin i where i.kode = upper(btrim(p_kode));
-$$;
-
 revoke all on function public.ajukan_izin(text, text, text, text, date, time, time, int, text) from public;
 revoke all on function public.jadwal_izin(date, date) from public;
-revoke all on function public.cek_izin(text) from public;
 grant execute on function public.ajukan_izin(text, text, text, text, date, time, time, int, text) to anon, authenticated;
 grant execute on function public.jadwal_izin(date, date) to anon, authenticated;
-grant execute on function public.cek_izin(text) to anon, authenticated;
 
 -- Saat pengurus mengubah: catat pengubah, dan cegah jadwal bentrok ikut disetujui.
 create or replace function public.izin_sebelum_ubah()
